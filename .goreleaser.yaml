@@ -1,0 +1,41 @@
+# Release configuration (not used yet — no releases have been cut).
+# Dry run locally with: goreleaser release --snapshot --clean
+version: 2
+project_name: secretrail
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - main: ./cmd/secretrail
+    env: [CGO_ENABLED=0]
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{.Version}}"]
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [LICENSE, THIRD_PARTY_NOTICES, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+
+brews:
+  - name: secretrail
+    repository:
+      owner: RehmanaliMomin
+      name: homebrew-tap
+    homepage: https://github.com/RehmanaliMomin/secretrail
+    description: Find the secrets you've already sent to AI coding agents
+    license: MIT
+    test: |
+      system "#{bin}/secretrail", "version"

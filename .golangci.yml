@@ -1,0 +1,30 @@
+version: "2"
+linters:
+  default: standard
+  enable:
+    - misspell
+    - unconvert
+    - gocritic
+  settings:
+    errcheck:
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - (*os.File).Close
+        - (*database/sql.DB).Close
+        - (*database/sql.Rows).Close
+        - os.Remove
+        - os.RemoveAll
+    gocritic:
+      disabled-checks:
+        - ifElseChain
+        - singleCaseSwitch
+    staticcheck:
+      checks: ["all", "-QF1001", "-ST1000", "-ST1003"]
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [errcheck]
+      - path: scripts/
+        linters: [errcheck]
