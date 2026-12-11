@@ -1,0 +1,9 @@
+/secretrail
+/dist/
+*.test
+*.prof
+coverage.out
+# reports written while developing must never be committed
+*.sarif
+report*.html
+report*.json

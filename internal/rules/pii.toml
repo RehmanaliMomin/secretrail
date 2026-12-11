@@ -1,0 +1,18 @@
+# Opt-in PII rules (enable with --pii). Every rule here is backed by a
+# checksum validator to keep false positives low.
+
+[[rules]]
+id = "pii-credit-card"
+description = "Payment card number (passes Luhn check, known issuer prefix)."
+regex = '''(?:^|[^\w.\-])(\d{4}(?:[ \-]?\d{4}){2}[ \-]?\d{1,7})(?:[^\w.\-]|$)'''
+validate = "luhn"
+severity = "medium"
+category = "pii"
+
+[[rules]]
+id = "pii-iban"
+description = "International Bank Account Number (passes ISO 13616 mod-97 check)."
+regex = '''\b([A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?)\b'''
+validate = "iban"
+severity = "medium"
+category = "pii"
