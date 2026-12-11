@@ -178,9 +178,17 @@ func TestPII(t *testing.T) {
 	if ms := detectOne(t, d, "number "+bad); len(ms) != 0 {
 		t.Errorf("Luhn-invalid number matched")
 	}
-	// IBAN (valid checksum, not a documentation value).
-	if !validIBAN("GB33BUKB20201555555555") || validIBAN("GB34BUKB20201555555555") {
-		t.Errorf("IBAN checksum")
+	// IBAN: build one with valid check digits at run time.
+	iban := withIBANCheck("GB", "NWBK"+g.Random("0123456789", 14))
+	if !validIBAN(iban) {
+		t.Errorf("valid IBAN rejected")
+	}
+	bad = iban[:2] + string('0'+(iban[2]-'0'+1)%10) + iban[3:]
+	if validIBAN(bad) {
+		t.Errorf("IBAN with wrong check digits accepted")
+	}
+	if ms := detectOne(t, d, "pay to "+iban+" please"); len(ms) != 1 || ms[0].Rule.ID != "pii-iban" {
+		t.Errorf("IBAN not detected: %v", ruleIDs(ms))
 	}
 }
 
@@ -246,6 +254,17 @@ func TestFingerprintStable(t *testing.T) {
 	if a1 != a2 || a1 == b || len(a1) != 12 {
 		t.Fatal("fingerprint")
 	}
+}
+
+// withIBANCheck computes ISO 13616 check digits for country+bban.
+func withIBANCheck(country, bban string) string {
+	for cd := 2; cd <= 98; cd++ {
+		c := country + string(rune('0'+cd/10)) + string(rune('0'+cd%10)) + bban
+		if validIBAN(c) {
+			return c
+		}
+	}
+	return ""
 }
 
 func ruleIDs(ms []Match) []string {

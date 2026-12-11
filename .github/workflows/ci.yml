@@ -55,5 +55,7 @@ jobs:
       - name: secretrail scans its own history
         run: |
           go build -o /tmp/secretrail ./cmd/secretrail
-          git log -p --all > /tmp/history.txt
+          # The vendored rule file and go.sum contain credential-shaped
+          # patterns and hashes by design; they are excluded as in gitleaks.
+          git log -p --all -- . ':(exclude)internal/rules/gitleaks/gitleaks.toml' ':(exclude)go.sum' > /tmp/history.txt
           /tmp/secretrail scan --agent none --path . --path /tmp/history.txt --no-generic --fail-on low
