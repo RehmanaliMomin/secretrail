@@ -18,10 +18,14 @@ Coding agents keep full transcripts of every session on your disk — your promp
 ## Install
 
 ```sh
-go install github.com/RehmanaliMomin/secretrail/cmd/secretrail@latest
+brew install RehmanaliMomin/tap/secretrail
 ```
 
-Requires Go 1.26+. Prebuilt binaries and a Homebrew tap are planned (a [GoReleaser config](.goreleaser.yaml) is in the repo); there is no release yet.
+Or download a binary for macOS, Linux or Windows from [Releases](https://github.com/RehmanaliMomin/secretrail/releases), or use Go 1.26+:
+
+```sh
+go install github.com/RehmanaliMomin/secretrail/cmd/secretrail@latest
+```
 
 To build from source:
 
