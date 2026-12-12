@@ -7,3 +7,4 @@ coverage.out
 *.sarif
 report*.html
 report*.json
+.DS_Store
