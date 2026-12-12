@@ -29,13 +29,20 @@ checksum:
 changelog:
   sort: asc
 
-brews:
+homebrew_casks:
   - name: secretrail
+    binaries:
+      - secretrail
     repository:
       owner: RehmanaliMomin
       name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     homepage: https://github.com/RehmanaliMomin/secretrail
     description: Find the secrets you've already sent to AI coding agents
-    license: MIT
-    test: |
-      system "#{bin}/secretrail", "version"
+    hooks:
+      post:
+        # the binaries are not signed/notarized: drop macOS quarantine
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/secretrail"]
+          end
